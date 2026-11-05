@@ -1,16 +1,74 @@
-# React + Vite
+# Fore Coffee 3D ☕
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Aplikasi visualisasi interior 3D Fore Coffee berbasis web yang dikembangkan menggunakan React, Vite, dan Three.js. Aplikasi ini menghadirkan pengalaman eksplorasi desain interior kafe dalam bentuk visualisasi 3D interaktif dengan dekorasi dan suasana yang menarik.
 
-Currently, two official plugins are available:
+## ✨ Fitur Utama
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **3D Interior Visualization** – Menampilkan desain interior Fore Coffee dalam bentuk 3D.
+- **Interactive 3D Scene** – Pengguna dapat melihat dan mengeksplorasi ruangan dari berbagai sudut pandang.
+- **Multi-Floor Design** – Visualisasi interior yang terdiri dari beberapa lantai.
+- **Christmas Decoration** – Dekorasi bertema Natal seperti pohon Natal, hadiah, lampu, dan ornamen lainnya.
+- **3D Objects** – Berbagai objek seperti meja, kursi, counter, rak, dan dekorasi dibuat dalam bentuk 3D.
 
-## React Compiler
+## 🛠️ Teknologi yang Digunakan
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React.js
+- Vite
+- Three.js
+- React Three Fiber
+- React Three Drei
+- JavaScript
+- CSS
 
-## Expanding the Oxlint configuration
+## 🚀 Instalasi dan Menjalankan Project
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Pastikan Node.js sudah terinstal di komputer.
+
+1. Clone repository:
+
+   ```bash
+   git clone https://github.com/Yann-25/Fore-Coffee-3d.git
+   ```
+
+2. Masuk ke folder project:
+
+   ```bash
+   cd Fore-Coffee-3d
+   ```
+
+3. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+4. Jalankan aplikasi:
+
+   ```bash
+   npm run dev
+   ```
+
+5. Buka alamat lokal yang muncul di terminal, biasanya:
+
+   ```text
+   http://localhost:5173
+   ```
+
+## 📦 Build untuk Production
+
+Untuk membuat versi production, jalankan:
+
+```bash
+npm run build
+```
+
+File hasil build akan tersimpan di folder `dist`.
+
+## 🌐 Deployment
+
+Project ini dapat di-deploy menggunakan layanan hosting seperti Vercel atau Netlify.
+
+---
+
+**Fore Coffee 3D**  
+Interactive 3D Interior Visualization Project.

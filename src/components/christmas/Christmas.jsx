@@ -1,6 +1,7 @@
 
 import { Text } from '@react-three/drei'
 import { B, Cyl, Sph, Tor } from '../scene/parts'
+import SnowflakeDecals from './SnowflakeDecals'
 
 
 // =====================================================
@@ -643,18 +644,6 @@ export function ChristmasKeychainDisplay({
 export function WindowDecals() {
   const Z = 3.97
 
-  const flakes = Array.from({ length: 16 }, (_, i) => {
-    let x = -5.4 + ((i * 1.37) % 7.4)
-    if (x > 2.5) x += 1.9
-
-    return {
-      x,
-      y: 1.0 + ((i * 0.83) % 2.0),
-      r: i * 0.5,
-      k: 0.14 + (i % 3) * 0.04
-    }
-  })
-
   return (
     <group>
       {[[-4.2, 'fore', '#2f9e5b', 0.14],
@@ -675,23 +664,7 @@ export function WindowDecals() {
         </group>
       ))}
 
-      {flakes.map((f, i) => (
-        <group key={i} position={[f.x, f.y, Z]}
-          rotation={[0, 0, f.r]}>
-          {[0, 1, 2].map((k) => (
-            <mesh key={k}
-              rotation={[0, 0, (k * Math.PI) / 3]}>
-              <planeGeometry args={[f.k * 2, 0.015]} />
-              <meshBasicMaterial
-                color="#ffffff"
-                side={2}
-                transparent
-                opacity={0.9}
-              />
-            </mesh>
-          ))}
-        </group>
-      ))}
+      <SnowflakeDecals hasEntrance />
 
       {/* Garland atas kaca */}
       <B p={[-3, 3.0, Z]}

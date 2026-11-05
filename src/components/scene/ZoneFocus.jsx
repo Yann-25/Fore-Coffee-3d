@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Html, Edges } from '@react-three/drei'
-import { DIM } from '../../data/sceneConfig'
+import { DIM, zoneForTheme } from '../../data/sceneConfig'
 import { ALL_ZONES, baseY } from '../../data/zoneInfo'
 import { useStore } from '../../store/useStore'
 
@@ -9,13 +9,15 @@ import { useStore } from '../../store/useStore'
 export default function ZoneFocus() {
   const id = useStore((s) => s.zone)
   const floor = useStore((s) => s.floor)
+  const christmasTheme = useStore((s) => s.christmasTheme)
   const mat = useRef()
   useFrame(({ clock }) => {
     if (mat.current) mat.current.opacity = 0.11 + 0.07 * Math.sin(clock.elapsedTime * 3)
   })
 
-  const z = ALL_ZONES.find((q) => q.id === id)
-  if (!z) return null
+  const zone = ALL_ZONES.find((q) => q.id === id)
+  if (!zone) return null
+  const z = zoneForTheme(zone, christmasTheme)
   if (floor !== 'all' && floor !== String(z.floor)) return null
 
   const col = z.color === '#ffffff' ? '#2f9e5b' : z.color

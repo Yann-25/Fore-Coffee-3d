@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ALL_ZONES, viewFor } from '../../data/zoneInfo'
+import { isZoneVisible, zoneForTheme } from '../../data/sceneConfig'
 import { useStore } from '../../store/useStore'
 
 function ZoneButton({ z }) {
@@ -20,11 +21,13 @@ function ZoneButton({ z }) {
 }
 
 function Group({ title, floor }) {
+  const christmasTheme = useStore((s) => s.christmasTheme)
+  const zones = ALL_ZONES.filter((z) => z.floor === floor && isZoneVisible(z.id, christmasTheme))
   return (
     <div className="mb-3">
       <div className="text-[11px] font-bold tracking-wide text-neutral-500 mb-1">{title}</div>
       <div className="flex flex-col gap-1">
-        {ALL_ZONES.filter((z) => z.floor === floor).map((z) => <ZoneButton key={z.id} z={z} />)}
+        {zones.map((z) => <ZoneButton key={z.id} z={zoneForTheme(z, christmasTheme)} />)}
       </div>
     </div>
   )

@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { isZoneVisible } from '../data/sceneConfig'
 
 export const useStore = create((set) => ({
   floor: 'all', // '1' | '2' | 'all'
@@ -11,6 +12,11 @@ export const useStore = create((set) => ({
   setTime: (time) => set({ time }),
   weather: 'snow', // 'clear' | 'snow'
   setWeather: (weather) => set({ weather }),
+  christmasTheme: true,
+  toggleChristmasTheme: () => set((s) => {
+    const christmasTheme = !s.christmasTheme
+    return { christmasTheme, zone: isZoneVisible(s.zone, christmasTheme) ? s.zone : null }
+  }),
   xmasFx: true,
   toggleXmasFx: () => set((s) => ({ xmasFx: !s.xmasFx })),
   selected: null,

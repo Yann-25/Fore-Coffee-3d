@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { Text } from '@react-three/drei'
 import { B, Cyl, Sph, Tor, Chair, RoundTable, Pendant } from '../scene/parts'
 import { XmasTree, Gift } from '../christmas/Christmas'
+import SnowflakeDecals from '../christmas/SnowflakeDecals'
 import { DIM } from '../../data/sceneConfig'
 
 
@@ -347,28 +348,16 @@ function Christmas2() {
       <XmasTree p={[-2.05, 0, 3.3]} scale={1.15} />
       <Gift p={[-1.75, 0, 2.85]} s={[0.28, 0.24, 0.28]} c="#c62828" ry={0.4} />
       <Gift p={[-2.4, 0, 2.8]} s={[0.24, 0.3, 0.24]} c="#2e7d32" rb="#ffd54f" ry={-0.3} />
-      {Array.from({ length: 18 }, (_, i) => (
-        <group key={i} position={[-5.6 + ((i * 0.64) % 11.2), 0.8 + ((i * 0.77) % 1.9), Z]} rotation={[0, 0, i * 0.5]}>
-          {[0, 1, 2].map((k) => (
-            <mesh key={k} rotation={[0, 0, (k * Math.PI) / 3]}>
-              <planeGeometry args={[0.3 + (i % 3) * 0.08, 0.015]} />
-              <meshBasicMaterial color="#ffffff" side={2} transparent opacity={0.9} />
-            </mesh>
-          ))}
-        </group>
-      ))}
+      <SnowflakeDecals />
       <B p={[0, 3.05, Z]} s={[12, 0.1, 0.08]} c="#2e6b3a" rg={0.95} />
       {Array.from({ length: 24 }, (_, i) => (
         <Sph key={i} p={[-5.75 + i * 0.5, 2.98, Z + 0.02]} r={0.05} c={i % 2 ? '#d4af37' : '#c62828'} rg={0.2} m={0.6} />
       ))}
-      <Plant p={[-5.7, 0, -0.5]} s={1.2} />
-      <Plant p={[4.45, 0, -0.85]} s={1.1} />
-      <Plant p={[4.45, 0, 0.85]} s={1.1} />
     </group>
   )
 }
 
-export default function Floor2Interior() {
+export default function Floor2Interior({ christmasTheme }) {
   return (
     <group position={[0, DIM.FLOOR_H + 0.05, 0]}>
       <LongTables />
@@ -377,7 +366,10 @@ export default function Floor2Interior() {
       <Toilet2 />
       <RoundSeating />
       <QuietRoom />
-      <Christmas2 />
+      {christmasTheme && <Christmas2 />}
+      <Plant p={[-5.7, 0, -0.5]} s={1.2} />
+      <Plant p={[4.45, 0, -0.85]} s={1.1} />
+      <Plant p={[4.45, 0, 0.85]} s={1.1} />
     </group>
   )
 }

@@ -1,3 +1,14 @@
+export const REGULAR_MERCH_SHIFT = 1.05
+
+export function isZoneVisible(id, christmasTheme) {
+  return christmasTheme || (id !== 'xmas1' && id !== 'xmas2' && id !== 'donut')
+}
+
+export function zoneForTheme(zone, christmasTheme) {
+  if (christmasTheme || zone.id !== 'merch') return zone
+  return { ...zone, x0: zone.x0 + REGULAR_MERCH_SHIFT, x1: zone.x1 + REGULAR_MERCH_SHIFT }
+}
+
 // ADJUSTABLE ASSUMPTIONS (the PDF gives no dimensions)
 export const DIM = {
   W: 12,        // building width in meters (x axis, left to right)

@@ -162,7 +162,8 @@ export default function Atmosphere() {
   const weather = useStore((s) => s.weather)
   const fx = useStore((s) => s.xmasFx)
   const floor = useStore((s) => s.floor)
-  const snow = weather === 'snow'
+  const christmasTheme = useStore((s) => s.christmasTheme)
+  const snow = christmasTheme && weather === 'snow'
   const f1 = floor === '1' || floor === 'all'
   const f2 = floor === '2' || floor === 'all'
   const { scene } = useThree()
@@ -242,7 +243,7 @@ export default function Atmosphere() {
         </>
       )}
 
-      {fx && (
+      {christmasTheme && fx && (
         <>
           {f1 && <Sparkles count={70} scale={[11, 2.6, 7]} position={[0, 1.7, 0]} size={4} speed={0.25} opacity={0.8} color="#ffd98a" />}
           {f2 && <Sparkles count={70} scale={[11, 2.6, 7]} position={[0, 5.3, 0]} size={4} speed={0.25} opacity={0.8} color="#ffd98a" />}

@@ -1,5 +1,5 @@
 import { Html } from '@react-three/drei'
-import { DIM, FLOOR1_ZONES, FLOOR2_ZONES } from '../../data/sceneConfig'
+import { DIM, FLOOR1_ZONES, FLOOR2_ZONES, isZoneVisible, zoneForTheme } from '../../data/sceneConfig'
 import { useStore } from '../../store/useStore'
 import Building from './Building'
 import Floor1Interior from '../floor1/Floor1Interior'
@@ -7,8 +7,9 @@ import Floor2Interior from '../floor2/Floor2Interior'
 import Atmosphere, { WarmLight } from './Atmosphere'
 
 // Overlay denah (tombol "Zona")
-function ZoneOverlay({ zones, baseY }) {
-  return zones.map((z) => {
+function ZoneOverlay({ zones, baseY, christmasTheme }) {
+  return zones.filter((z) => isZoneVisible(z.id, christmasTheme)).map((zone) => {
+    const z = zoneForTheme(zone, christmasTheme)
     const w = z.x1 - z.x0
     const d = z.z1 - z.z0
     const cx = (z.x0 + z.x1) / 2 - DIM.W / 2
@@ -35,18 +36,19 @@ const F2_LIGHTS = [[0.8, 2.5, -2.6, 14], [1.1, 2.5, 0.5, 14], [1.0, 2.5, 2.8, 14
 export default function Scene() {
   const floor = useStore((s) => s.floor)
   const showZones = useStore((s) => s.showZones)
+  const christmasTheme = useStore((s) => s.christmasTheme)
   const f1 = floor === '1' || floor === 'all'
   const f2 = floor === '2' || floor === 'all'
   return (
     <>
       <Atmosphere />
       <Building />
-      {f1 && <Floor1Interior />}
-      {f2 && <Floor2Interior />}
+      {f1 && <Floor1Interior christmasTheme={christmasTheme} />}
+      {f2 && <Floor2Interior christmasTheme={christmasTheme} />}
       {f1 && F1_LIGHTS.map(([x, y, z, i], k) => <WarmLight key={'a' + k} p={[x, y, z]} base={i} />)}
       {f2 && F2_LIGHTS.map(([x, y, z, i], k) => <WarmLight key={'b' + k} p={[x, Y2 + y, z]} base={i} />)}
-      {showZones && f1 && <ZoneOverlay zones={FLOOR1_ZONES} baseY={0} />}
-      {showZones && f2 && <ZoneOverlay zones={FLOOR2_ZONES} baseY={DIM.FLOOR_H} />}
+      {showZones && f1 && <ZoneOverlay zones={FLOOR1_ZONES} baseY={0} christmasTheme={christmasTheme} />}
+      {showZones && f2 && <ZoneOverlay zones={FLOOR2_ZONES} baseY={DIM.FLOOR_H} christmasTheme={christmasTheme} />}
     </>
   )
 }

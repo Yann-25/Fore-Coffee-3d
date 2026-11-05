@@ -2,25 +2,20 @@ import { Text } from '@react-three/drei'
 import { B, Cyl, Sph, Tor, GlassMat, GlassBox, Chair, RoundTable, Pendant, Pastry, pegTex } from '../scene/parts'
 import { XmasTree, Gift, GiantCup, WindowDecals, ChristmasKeychainDisplay } from '../christmas/Christmas'
 import ToppingStation from './ToppingStation'
+import DigitalMenu, { ChristmasPromoBanners } from './DigitalMenu'
 import SantaMascot from '../christmas/SantaMascot'
+import { REGULAR_MERCH_SHIFT } from '../../data/sceneConfig'
 
 
 const METAL = { c: '#2b2b2b', m: 0.8, rg: 0.4 }
 
 
-function Cashier() {
+function Cashier({ christmasTheme }) {
   // Slat disesuaikan dengan lebar counter depan
   const slats = Array.from(
     { length: 19 },
     (_, i) => -1.235 + i * 0.19
   )
-
-  // Menu digeser ke kanan agar berada di tengah counter
-  const menus = [
-    [-0.9, 'COFFEE\nAmericano\nLatte\nCappuccino'],
-    [0.475, 'NON-COFFEE\nMatcha\nChocolate\nFruit Tea'],
-    [1.85, 'FORE DONUT\nDonut\nCroissant\nMuffin'],
-  ]
 
   return (
     <group position={[2.875, 0, 0]}>
@@ -124,25 +119,7 @@ function Cashier() {
         />
       ))}
 
-      {/* MENU DIGITAL */}
-      {menus.map(([x, txt]) => (
-        <group key={x}>
-          <B p={[x, 1.75, -3.97]} s={[1.1, 0.62, 0.04]} c="#111111" />
-          <B p={[x, 1.75, -3.945]} s={[1.04, 0.56, 0.01]} c="#14353a" e="#2a8f7a" ei={0.7} />
-
-          <Text
-            position={[x, 1.75, -3.93]}
-            fontSize={0.065}
-            lineHeight={1.4}
-            color="#e8f5ef"
-            anchorX="center"
-            anchorY="middle"
-            textAlign="center"
-          >
-            {txt}
-          </Text>
-        </group>
-      ))}
+      <DigitalMenu christmasTheme={christmasTheme} />
 
       {/* TIPOGRAFI DINDING */}
       <Text position={[0.475, 2.85, -3.98]} fontSize={0.4} color="#2b2b2b" anchorX="center" anchorY="middle">
@@ -274,7 +251,7 @@ function PlushKeychain({ p, type = 'santa' }) {
   )
 }
 
-function Merch() {
+function Merch({ christmasTheme }) {
   const products = [
     { x: -0.39, y: 1.95, type: 'santa' },
     { x: -0.13, y: 1.95, type: 'snowman' },
@@ -285,20 +262,39 @@ function Merch() {
   ]
 
   return (
-    <group position={[-2.1, 0, 0]}>
+    <group position={[christmasTheme ? -2.1 : -2.1 + REGULAR_MERCH_SHIFT, 0, 0]}>
       <B p={[0, 1.6, -3.985]} s={[1.2, 1.2, 0.03]} map={pegTex()} rg={0.6} />
 
-      {products.map((item, i) => (
-        <group key={i}>
-          <Tor p={[item.x, item.y + 0.18, -3.94]} R={0.025} t={0.005} {...METAL} />
-          <Cyl p={[item.x, item.y + 0.12, -3.94]} r={0.004} h={0.08} c="#d4af37" />
-          <PlushKeychain p={[item.x, item.y, -3.91]} type={item.type} />
-        </group>
-      ))}
+      {christmasTheme ? (
+        <>
+          {products.map((item, i) => (
+            <group key={i}>
+              <Tor p={[item.x, item.y + 0.18, -3.94]} R={0.025} t={0.005} {...METAL} />
+              <Cyl p={[item.x, item.y + 0.12, -3.94]} r={0.004} h={0.08} c="#d4af37" />
+              <PlushKeychain p={[item.x, item.y, -3.91]} type={item.type} />
+            </group>
+          ))}
 
-      <Text position={[0, 2.28, -3.94]} fontSize={0.075} color="#b71c2c" anchorX="center" anchorY="middle">
-        CHRISTMAS CHARMS
-      </Text>
+          <Text position={[0, 2.28, -3.94]} fontSize={0.075} color="#b71c2c" anchorX="center" anchorY="middle">
+            CHRISTMAS CHARMS
+          </Text>
+        </>
+      ) : (
+        <>
+          <Text position={[0, 2.28, -3.94]} fontSize={0.075} color="#176b3a" anchorX="center" anchorY="middle">
+            FORE MERCHANDISE
+          </Text>
+          {[-0.32, 0, 0.32].map((x, i) => (
+            <group key={x} position={[x, 1.65, -3.93]}>
+              <Tor p={[0, 0.2, 0]} R={0.07} t={0.012} sc={[1, 1.35, 1]} c="#ad9f82" />
+              <B s={[0.24, 0.32, 0.05]} c={i === 1 ? '#176b3a' : '#e8d8b6'} />
+              <Text position={[0, 0, 0.029]} fontSize={0.048} color={i === 1 ? '#ffffff' : '#176b3a'} anchorX="center" anchorY="middle">
+                FORE
+              </Text>
+            </group>
+          ))}
+        </>
+      )}
 
       {/* LEMARI BAWAH */}
       <B p={[0, 0.25, -3.7]} s={[1.2, 0.5, 0.6]} c="#f3f3f1" rg={0.5} />
@@ -314,17 +310,22 @@ function Merch() {
 
       {[-0.43, -0.22, 0, 0.22, 0.43].map((x, i) => (
         <group key={x} position={[x, 0.86, -3.82]}>
-          <B p={[0, 0.08, 0]} s={[0.14, 0.16, 0.09]} c={['#c62828', '#176b3a', '#f5e6c8', '#c62828', '#176b3a'][i]} />
-          <B p={[0, 0.17, 0.005]} s={[0.15, 0.025, 0.1]} c="#d4af37" />
+          <B p={[0, 0.08, 0]} s={[0.14, 0.16, 0.09]} c={christmasTheme ? ['#c62828', '#176b3a', '#f5e6c8', '#c62828', '#176b3a'][i] : '#ad815a'} />
+          <B p={[0, 0.17, 0.005]} s={[0.15, 0.025, 0.1]} c={christmasTheme ? '#d4af37' : '#8e6645'} />
+          {!christmasTheme && <B p={[0, 0.082, 0.047]} s={[0.09, 0.065, 0.004]} c="#faf0dc" />}
         </group>
       ))}
 
       {/* MUG DAN TUMBLER */}
       {[-0.42, -0.14, 0.14, 0.42].map((x, i) => (
         <group key={x} position={[x, 0.53, -3.55]}>
-          <Cyl p={[0, 0.08, 0]} r={0.045} rtop={0.04} h={0.16} c={i % 2 ? '#176b3a' : '#c62828'} />
-          <Tor p={[0.05, 0.09, 0]} R={0.027} t={0.008} c="#f5e6c8" />
-          <B p={[0, 0.17, 0]} s={[0.05, 0.018, 0.012]} c="#d4af37" />
+          <Cyl p={[0, 0.08, 0]} r={0.045} rtop={0.04} h={0.16} c={i % 2 ? '#176b3a' : christmasTheme ? '#c62828' : '#f5e6c8'} />
+          {christmasTheme ? (
+            <>
+              <Tor p={[0.05, 0.09, 0]} R={0.027} t={0.008} c="#f5e6c8" />
+              <B p={[0, 0.17, 0]} s={[0.05, 0.018, 0.012]} c="#d4af37" />
+            </>
+          ) : <Cyl p={[0, 0.166, 0]} r={0.043} h={0.016} c="#292b27" />}
         </group>
       ))}
     </group>
@@ -485,7 +486,7 @@ function ChristmasFigures() {
 }
 
 /* ---------- PINTU MASUK + DEKOR NATAL ---------- */
-function Entrance() {
+function Entrance({ christmasTheme }) {
   return (
     <group>
       <B p={[3.45, 0.012, 3.45]} s={[1.5, 0.02, 0.7]} c="#2b2b2b" rg={0.95} />
@@ -494,37 +495,46 @@ function Entrance() {
         WELCOME
       </Text>
 
-      <XmasTree p={[5.0, 0, 1.9]} scale={1.48} />
+      {christmasTheme && (
+        <>
+          <XmasTree p={[5.0, 0, 1.9]} scale={1.48} />
 
-      <Gift p={[4.35, 0, 2.35]} s={[0.38, 0.32, 0.36]} c="#c62828" ry={0.3} />
-      <Gift p={[5.55, 0, 2.38]} s={[0.32, 0.42, 0.3]} c="#2e7d32" rb="#ffd54f" ry={-0.2} />
-      <Gift p={[5.15, 0, 1.25]} s={[0.42, 0.28, 0.38]} c="#1e5aa8" rb="#f5e6c8" ry={0.5} />
-      <Gift p={[4.55, 0, 1.72]} s={[0.24, 0.22, 0.24]} c="#d4af37" rb="#c62828" ry={-0.3} />
+          <Gift p={[4.35, 0, 2.35]} s={[0.38, 0.32, 0.36]} c="#c62828" ry={0.3} />
+          <Gift p={[5.55, 0, 2.38]} s={[0.32, 0.42, 0.3]} c="#2e7d32" rb="#ffd54f" ry={-0.2} />
+          <Gift p={[5.15, 0, 1.25]} s={[0.42, 0.28, 0.38]} c="#1e5aa8" rb="#f5e6c8" ry={0.5} />
+          <Gift p={[4.55, 0, 1.72]} s={[0.24, 0.22, 0.24]} c="#d4af37" rb="#c62828" ry={-0.3} />
+        </>
+      )}
     </group>
   )
 }
 
 /* ---------- MAIN FLOOR 1 ---------- */
-export default function Floor1Interior() {
+export default function Floor1Interior({ christmasTheme }) {
   return (
     <group position={[0, 0.05, 0]}>
-      <Cashier />
+      <Cashier christmasTheme={christmasTheme} />
       <PastryCabinet />
-      <Merch />
-      <ToppingStation />
+      <Merch christmasTheme={christmasTheme} />
+      {christmasTheme && <ToppingStation />}
       <Toilet />
       <Seating />
-      <Entrance />
-      <ChristmasFigures />
+      <Entrance christmasTheme={christmasTheme} />
+      {christmasTheme && (
+        <>
+          <ChristmasFigures />
+          <ChristmasPromoBanners />
 
-      {/* GIANT CHRISTMAS CUP - POSISI TETAP */}
-      <GiantCup p={[0.85, 0, -3.35]} />
-      <SantaMascot
-        p={[5.5, 0, 6]}
-        scale={0.8}
-      />
+          {/* GIANT CHRISTMAS CUP - POSISI TETAP */}
+          <GiantCup p={[0.85, 0, -3.35]} />
+          <SantaMascot
+            p={[5.5, 0, 6]}
+            scale={0.8}
+          />
 
-      <WindowDecals />
+          <WindowDecals />
+        </>
+      )}
     </group>
   )
 }

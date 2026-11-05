@@ -35,12 +35,19 @@ function TopBar() {
             <button key={k} onClick={() => s.setTime(k)} className={btn(s.time === k)}>{l}</button>
           ))}
         </Row>
-        <Row label="Cuaca">
-          {[['clear', '☁ Cerah'], ['snow', '❄ Salju']].map(([k, l]) => (
-            <button key={k} onClick={() => s.setWeather(k)} className={btn(s.weather === k)}>{l}</button>
-          ))}
-        </Row>
-        <button onClick={s.toggleXmasFx} className={btn(s.xmasFx)}>🎄 Efek Natal</button>
+        <button type="button" onClick={s.toggleChristmasTheme} aria-pressed={s.christmasTheme} className={btn(s.christmasTheme)}>
+          Tema Natal
+        </button>
+        {s.christmasTheme && (
+          <>
+            <Row label="Cuaca">
+              {[['clear', '☁ Cerah'], ['snow', '❄ Salju']].map(([k, l]) => (
+                <button key={k} onClick={() => s.setWeather(k)} className={btn(s.weather === k)}>{l}</button>
+              ))}
+            </Row>
+            <button onClick={s.toggleXmasFx} className={btn(s.xmasFx)}>🎄 Efek Natal</button>
+          </>
+        )}
         <button onClick={s.toggleRoof} className={btn(s.showRoof)}>Atap</button>
       </div>
     </div>

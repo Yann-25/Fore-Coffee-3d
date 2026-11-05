@@ -1,4 +1,6 @@
-import { Text } from '@react-three/drei'
+import { useEffect, useRef } from 'react'
+import { RoundedBox, Text } from '@react-three/drei'
+import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { DIM } from '../../data/sceneConfig'
 import { useStore } from '../../store/useStore'
@@ -111,7 +113,89 @@ function Walls({ y0, y1 }) {
 
 const CONCRETE = { color: '#c9ced6', rough: 0.35 }
 
-function Floor1() {
+function ForeSign() {
+  return (
+    <group position={[-2.5, FLOOR_H - 0.21, FZ + 0.23]}>
+      <RoundedBox args={[1.92, 0.43, 0.1]} radius={0.085} smoothness={4}>
+        <meshStandardMaterial color="#536362" roughness={0.55} />
+      </RoundedBox>
+      {[-0.64, -0.56].map((x, i) => (
+        <mesh key={x} position={[x, 0, 0.056]} scale={[0.68, 1, 1]} rotation={[0, 0, i ? 0.25 : -0.25]}>
+          <torusGeometry args={[0.11, 0.009, 8, 32]} />
+          <meshBasicMaterial color="#effffd" toneMapped={false} />
+        </mesh>
+      ))}
+      <mesh position={[-0.6, 0, 0.059]}>
+        <boxGeometry args={[0.014, 0.29, 0.008]} />
+        <meshBasicMaterial color="#effffd" toneMapped={false} />
+      </mesh>
+      <Text position={[0.2, 0.006, 0.059]} fontSize={0.3} color="#effffd" anchorX="center" anchorY="middle" letterSpacing={0.04}>
+        fore
+        <meshBasicMaterial color="#effffd" toneMapped={false} />
+      </Text>
+    </group>
+  )
+}
+
+function ChristmasGreeting() {
+  const glow = useRef(null)
+  const letters = useRef(null)
+
+  useEffect(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 1024
+    canvas.height = 160
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.font = 'bold 99px Georgia, serif'
+    ctx.shadowColor = '#f4a957'
+    ctx.shadowBlur = 17
+    ctx.fillStyle = '#fff6d5'
+    ctx.fillText('Merry Christmas', 512, 80, 800)
+    ctx.shadowBlur = 0
+    ctx.fillStyle = '#ffcf77'
+    for (const [x, y, size] of [[72, 78, 21], [952, 77, 21], [96, 48, 8], [930, 108, 8]]) {
+      ctx.beginPath()
+      ctx.moveTo(x, y - size)
+      ctx.quadraticCurveTo(x + 3, y - 3, x + size, y)
+      ctx.quadraticCurveTo(x + 3, y + 3, x, y + size)
+      ctx.quadraticCurveTo(x - 3, y + 3, x - size, y)
+      ctx.quadraticCurveTo(x - 3, y - 3, x, y - size)
+      ctx.fill()
+    }
+
+    const texture = new THREE.CanvasTexture(canvas)
+    texture.colorSpace = THREE.SRGBColorSpace
+    const material = letters.current
+    material.map = texture
+    material.needsUpdate = true
+    return () => {
+      material.map = null
+      texture.dispose()
+    }
+  }, [])
+
+  useFrame(({ clock }) => {
+    const pulse = 0.5 + 0.5 * Math.sin(clock.elapsedTime * 2.6)
+    if (glow.current) glow.current.intensity = 0.35 + 0.9 * pulse
+    if (letters.current) letters.current.color.setScalar(0.68 + 0.32 * pulse)
+  })
+
+  return (
+    <group position={[3.2, FLOOR_H - 0.21, FZ + 0.23]}>
+      <mesh>
+        <planeGeometry args={[3.3, 3.3 * 160 / 1024]} />
+        <meshBasicMaterial ref={letters} transparent depthWrite={false} toneMapped={false} />
+      </mesh>
+      <pointLight ref={glow} position={[0, 0, 0.17]} color="#ffad58" intensity={0.8} distance={2.1} />
+    </group>
+  )
+}
+
+function Floor1({ christmasTheme }) {
   return (
     <group>
       <Box pos={[0, 0, 0]} size={[W, 0.1, D]} {...CONCRETE} />
@@ -120,12 +204,8 @@ function Floor1() {
       <Door />
       {/* fascia + signage */}
       <Box pos={[0, FLOOR_H - 0.225, FZ + 0.05]} size={[W + 0.4, 0.55, 0.3]} color="#d8cfbc" rough={0.7} />
-      <Text position={[-2.5, FLOOR_H - 0.2, FZ + 0.21]} fontSize={0.3} color="#2f9e5b" anchorX="center" anchorY="middle" letterSpacing={0.08}>
-        FORE COFFEE
-      </Text>
-      <Text position={[3.2, FLOOR_H - 0.2, FZ + 0.21]} fontSize={0.12} color="#555" anchorX="center" anchorY="middle" letterSpacing={0.1}>
-        SIP FORE, SMILE MORE
-      </Text>
+      <ForeSign />
+      {christmasTheme && <ChristmasGreeting />}
     </group>
   )
 }
@@ -187,12 +267,13 @@ function Exterior() {
 export default function Building() {
   const floor = useStore((s) => s.floor)
   const showRoof = useStore((s) => s.showRoof)
+  const christmasTheme = useStore((s) => s.christmasTheme)
   const f1 = floor === '1' || floor === 'all'
   const f2 = floor === '2' || floor === 'all'
   return (
     <group>
       <Exterior />
-      {f1 && <Floor1 />}
+      {f1 && <Floor1 christmasTheme={christmasTheme} />}
       {f1 && <Stairs />}
       {f2 && <Floor2 />}
       {/* tepi atap depan (selalu tampil di lantai 2) */}

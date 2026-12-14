@@ -2,7 +2,7 @@ import { Text } from '@react-three/drei'
 import { B, Cyl, Sph, Tor, GlassMat, GlassBox, Chair, RoundTable, Pendant, Pastry, pegTex } from '../scene/parts'
 import { XmasTree, Gift, GiantCup, WindowDecals, ChristmasKeychainDisplay } from '../christmas/Christmas'
 import ToppingStation from './ToppingStation'
-import DigitalMenu, { ChristmasPromoBanners } from './DigitalMenu'
+import DigitalMenu, { CampaignPosterBoard, CampaignWindowDisplay, ChristmasPromoBanners } from './DigitalMenu'
 import SantaMascot from '../christmas/SantaMascot'
 import { REGULAR_MERCH_SHIFT } from '../../data/sceneConfig'
 
@@ -520,6 +520,12 @@ export default function Floor1Interior({ christmasTheme }) {
       <Toilet />
       <Seating />
       <Entrance christmasTheme={christmasTheme} />
+      {!christmasTheme && (
+        <>
+          <CampaignPosterBoard />
+          <CampaignWindowDisplay />
+        </>
+      )}
       {christmasTheme && (
         <>
           <ChristmasFigures />
@@ -538,3 +544,4 @@ export default function Floor1Interior({ christmasTheme }) {
     </group>
   )
 }
+

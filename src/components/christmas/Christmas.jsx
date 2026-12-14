@@ -646,21 +646,40 @@ export function WindowDecals() {
 
   return (
     <group>
-      {[[-4.2, 'fore', '#2f9e5b', 0.14],
-        [-3.05, 'Fore Donut', '#555', 0.07]].map(([x, t, col, fs]) => (
-        <group key={t} position={[x, 2.05, Z]}>
+      {[
+        { x: -5.25, label: 'fore', sub: 'COFFEE' },
+        { x: -3.75, label: 'Fore Donut', sub: '' },
+      ].map(({ x, label, sub }) => (
+        <group key={label} position={[x, 1.78, Z]}>
           <mesh>
-            <circleGeometry args={[0.34, 40]} />
-            <meshStandardMaterial color="#f4f1ea" side={2} />
+            <circleGeometry args={[0.48, 48]} />
+            <meshBasicMaterial color="#f5f2eb" side={2} transparent opacity={0.92} />
           </mesh>
-
-          <Text position={[0, 0, 0.01]}
-            fontSize={fs}
-            color={col}
-            anchorX="center"
-            anchorY="middle">
-            {t}
+          {label === 'fore' ? (
+            <>
+              <mesh position={[-0.045, 0.14, 0.01]} rotation={[0, 0, -0.16]} scale={[0.72, 1.35, 1]}>
+                <torusGeometry args={[0.11, 0.012, 8, 32]} />
+                <meshBasicMaterial color="#356448" />
+              </mesh>
+              <mesh position={[0.045, 0.14, 0.01]} rotation={[0, 0, 0.16]} scale={[0.72, 1.35, 1]}>
+                <torusGeometry args={[0.11, 0.012, 8, 32]} />
+                <meshBasicMaterial color="#356448" />
+              </mesh>
+              <B p={[0, 0.14, 0.015]} s={[0.014, 0.35, 0.012]} c="#356448" />
+            </>
+          ) : (
+            <Text position={[0, 0.14, 0.015]} fontSize={0.3} color="#356448" anchorX="center" anchorY="middle">
+              e
+            </Text>
+          )}
+          <Text position={[0, -0.12, 0.015]} fontSize={label === 'fore' ? 0.2 : 0.12} color="#356448" anchorX="center" anchorY="middle">
+            {label}
           </Text>
+          {sub && (
+            <Text position={[0, -0.29, 0.015]} fontSize={0.055} color="#51473a" anchorX="center" anchorY="middle" letterSpacing={0.07}>
+              {sub}
+            </Text>
+          )}
         </group>
       ))}
 
@@ -691,3 +710,4 @@ export function WindowDecals() {
     </group>
   )
 }
+

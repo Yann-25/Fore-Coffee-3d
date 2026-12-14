@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Text } from '@react-three/drei'
-import { CanvasTexture, SRGBColorSpace } from 'three'
+import { CanvasTexture, SRGBColorSpace, TextureLoader } from 'three'
 import { B } from '../scene/parts'
 // Selected items and listed prices from https://fore.coffee/menu/
 const MENUS = [
@@ -40,6 +40,8 @@ const SCREEN_Z = -3.97
 const SCREEN_FRAME = [1.1, 0.62, 0.04]
 const SCREEN_FACE = [1.04, 0.56]
 const SCREEN_FACE_Z = 0.026
+const CAMPAIGN_POSTER = '/campaign-poster.png'
+const CHRISTMAS_POSTER = '/christmas-poster.png'
 const SECOND_SCREEN = {
   ...MENUS[1],
   pages: [...MENUS[1].pages, ...MENUS[2].pages],
@@ -269,33 +271,7 @@ export default function DigitalMenu({ christmasTheme }) {
   const menus = christmasTheme ? [MENUS[0], CHRISTMAS_SECOND_SCREEN] : MENUS
   return menus.map((menu, index) => <MenuScreen key={menu.title} menu={menu} delay={index * 1.2} />)
 }
-function makePortraitPromo(source) {
-  const canvas = document.createElement('canvas')
-  canvas.width = 600
-  canvas.height = 800
-  const ctx = canvas.getContext('2d')
-  if (!ctx) return source
-  ctx.fillStyle = '#b31326'
-  ctx.fillRect(0, 0, 600, 800)
-  ctx.strokeStyle = '#f2ca74'
-  ctx.lineWidth = 6
-  ctx.strokeRect(14, 14, 572, 772)
-  ctx.drawImage(source, 155, 19, 522, 100, 39, 34, 522, 100)
-  ctx.drawImage(source, 134, 119, 176, 193, 45, 162, 208, 228)
-  ctx.drawImage(source, 492, 151, 236, 140, 28, 427, 224, 133)
-  ctx.fillStyle = '#fff1c9'
-  ctx.font = 'bold 32px sans-serif'
-  ctx.fillText('Peppermint Mocha', 261, 246, 294)
-  ctx.fillText('Candy Cane', 261, 472)
-  ctx.fillText('Choco Donut', 261, 512)
-  ctx.fillStyle = '#f2ca74'
-  ctx.fillText('Rp 34.000', 261, 292)
-  ctx.fillText('Rp 18.000', 261, 558)
-  ctx.drawImage(source, 178, 381, 476, 54, 62, 638, 476, 94)
-  return canvas
-}
 export function ChristmasPromoBanners() {
-  const outside = useRef(null)
   const inside = useRef(null)
   useEffect(() => {
     const canvas = document.createElement('canvas')
@@ -304,19 +280,14 @@ export function ChristmasPromoBanners() {
     const ctx = canvas.getContext('2d')
     if (!ctx) return
     drawPromo(ctx, canvas.width, canvas.height)
-    const materials = [outside.current, inside.current]
-    const textures = [makePortraitPromo(canvas), canvas].map((art) => {
-      const texture = new CanvasTexture(art)
-      texture.colorSpace = SRGBColorSpace
-      return texture
-    })
-    materials.forEach((material, index) => {
-      material.map = textures[index]
-      material.needsUpdate = true
-    })
+    const texture = new CanvasTexture(canvas)
+    texture.colorSpace = SRGBColorSpace
+    const insideMaterial = inside.current
+    insideMaterial.map = texture
+    insideMaterial.needsUpdate = true
     return () => {
-      for (const material of materials) material.map = null
-      for (const texture of textures) texture.dispose()
+      insideMaterial.map = null
+      texture.dispose()
     }
   }, [])
   return (
@@ -325,10 +296,7 @@ export function ChristmasPromoBanners() {
         <B p={[0, 0.055, 0]} s={[1.02, 0.11, 0.32]} c="#161719" />
         <B p={[0, 0.81, 0]} s={[0.96, 1.6, 0.14]} c="#191a1d" rg={0.42} />
         <B p={[0, 0.91, 0.071]} s={[0.88, 1.26, 0.018]} c="#35373a" rg={0.35} />
-        <mesh position={[0, 0.91, 0.082]}>
-          <planeGeometry args={[0.84, 1.12]} />
-          <meshBasicMaterial ref={outside} toneMapped={false} />
-        </mesh>
+        <PosterImage src={CHRISTMAS_POSTER} position={[0, 0.91, 0.082]} size={[0.79, 1.12]} />
         <B p={[0, 0.19, 0.073]} s={[0.88, 0.13, 0.018]} c="#232528" />
       </group>
       <group position={[4.725, SCREEN_Y, SCREEN_Z]}>
@@ -341,135 +309,10 @@ export function ChristmasPromoBanners() {
     </>
   )
 }
-function drawCampaignPoster(ctx) {
-  ctx.fillStyle = '#f5f0e5'
-  ctx.fillRect(0, 0, 600, 800)
-  ctx.fillStyle = '#427a39'
-  ctx.font = 'bold 27px sans-serif'
-  ctx.fillText('? fore', 37, 55)
-  ctx.font = 'bold 12px sans-serif'
-  ctx.fillText('COFFEE', 57, 74)
-  ctx.fillStyle = '#427a39'
-  ctx.font = '900 79px sans-serif'
-  ctx.fillText('SIP', 37, 167)
-  ctx.fillText('FORE,', 37, 246)
-  ctx.fillText('SMILE', 37, 325)
-  ctx.fillText('MORE', 37, 404)
-  ctx.lineWidth = 4
-  ctx.strokeStyle = '#2e572c'
-  ctx.strokeText('SIP', 37, 167)
-  ctx.strokeText('FORE,', 37, 246)
-  ctx.strokeText('SMILE', 37, 325)
-  ctx.strokeText('MORE', 37, 404)
-  // Iced campaign cup on the upper-right
-  ctx.save()
-  ctx.translate(469, 186)
-  ctx.rotate(-0.055)
-  ctx.fillStyle = '#d8ded2'
-  ctx.beginPath()
-  ctx.moveTo(-75, -87)
-  ctx.lineTo(72, -87)
-  ctx.lineTo(53, 104)
-  ctx.quadraticCurveTo(0, 124, -53, 104)
-  ctx.closePath()
-  ctx.fill()
-  ctx.fillStyle = '#f6f4ed'
-  ctx.fillRect(-88, -109, 176, 32)
-  ctx.fillStyle = '#567a56'
-  ctx.textAlign = 'center'
-  ctx.font = 'bold 24px sans-serif'
-  ctx.fillText('Sip fore,', 0, -15)
-  ctx.fillStyle = '#fffdf5'
-  ctx.fillText('smile more', 0, 14)
-  ctx.fillStyle = '#c99863'
-  ctx.font = 'bold 15px sans-serif'
-  ctx.fillText('Share your moment', 0, 57)
-  ctx.restore()
-  // Small smile badges around the headline
-  for (const [x, y, radius] of [[301, 155, 23], [345, 135, 19], [190, 353, 26]]) {
-    ctx.fillStyle = '#ffd033'
-    ctx.beginPath()
-    ctx.arc(x, y, radius, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.strokeStyle = '#202020'
-    ctx.lineWidth = 3
-    ctx.stroke()
-    ctx.fillStyle = '#202020'
-    ctx.beginPath()
-    ctx.arc(x - 7, y - 4, 2.5, 0, Math.PI * 2)
-    ctx.arc(x + 7, y - 4, 2.5, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.beginPath()
-    ctx.arc(x, y + 1, 8, 0.15, Math.PI - 0.15)
-    ctx.stroke()
-  }
-  // Second cup anchors the lower-left corner
-  ctx.save()
-  ctx.translate(107, 564)
-  ctx.rotate(0.08)
-  ctx.fillStyle = '#b58b63'
-  ctx.beginPath()
-  ctx.moveTo(-71, -73)
-  ctx.lineTo(71, -73)
-  ctx.lineTo(52, 81)
-  ctx.quadraticCurveTo(0, 98, -52, 81)
-  ctx.closePath()
-  ctx.fill()
-  ctx.fillStyle = '#f6f4ed'
-  ctx.fillRect(-82, -91, 164, 25)
-  ctx.fillStyle = '#dce4d8'
-  ctx.fillRect(-51, -23, 102, 58)
-  ctx.fillStyle = '#427a39'
-  ctx.textAlign = 'center'
-  ctx.font = 'bold 18px sans-serif'
-  ctx.fillText('fore', 0, 2)
-  ctx.font = '12px sans-serif'
-  ctx.fillText('Specially made for you', 0, 21)
-  ctx.restore()
-  // Campaign instructions, in the same green block as the reference
-  ctx.fillStyle = '#427a39'
-  ctx.beginPath()
-  ctx.roundRect(196, 436, 370, 221, 21)
-  ctx.fill()
-  ctx.fillStyle = '#fff8ea'
-  ctx.textAlign = 'left'
-  ctx.font = 'bold 17px sans-serif'
-  ctx.fillText('Syarat & Cara Ikut Program UGC Fore Coffee:', 215, 466)
-  ctx.font = 'bold 15px sans-serif'
-  ctx.fillText('1. Buat konten foto/video (30 detik) momen', 215, 495)
-  ctx.fillText('   kamu bersama Fore, sendiri atau ramai-ramai.', 215, 516)
-  ctx.fillText('2. Unggah ke TikTok/Instagram akun publik.', 215, 543)
-  ctx.fillText('3. Pakai #SipForeSmileMore dan tag akun Fore.', 215, 570)
-  ctx.fillText('4. Konten terbaik mendapat hadiah UGC.', 215, 597)
-  ctx.font = '13px sans-serif'
-  ctx.fillText('Periode campaign 1?31 Oktober', 215, 628)
-  // Campaign date badge
-  ctx.fillStyle = '#e6a14b'
-  ctx.beginPath()
-  ctx.arc(529, 403, 39, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.fillStyle = '#fff1c9'
-  ctx.textAlign = 'center'
-  ctx.font = 'bold 17px sans-serif'
-  ctx.fillText('1?31', 529, 400)
-  ctx.fillText('OCT', 529, 419)
-  ctx.fillStyle = '#c99863'
-  ctx.font = 'bold 16px sans-serif'
-  ctx.fillText('#FOREMOMENTSTHATMATTER', 337, 707)
-  ctx.fillStyle = '#427a39'
-  ctx.font = 'bold 15px sans-serif'
-  ctx.fillText('GOOD COFFEE ? BETTER DAYS', 337, 740)
-}
-export function CampaignPosterBoard() {
+function PosterImage({ src, position, size }) {
   const material = useRef(null)
   useEffect(() => {
-    const canvas = document.createElement('canvas')
-    canvas.width = 600
-    canvas.height = 800
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-    drawCampaignPoster(ctx)
-    const texture = new CanvasTexture(canvas)
+    const texture = new TextureLoader().load(src)
     texture.colorSpace = SRGBColorSpace
     const posterMaterial = material.current
     posterMaterial.map = texture
@@ -478,19 +321,33 @@ export function CampaignPosterBoard() {
       posterMaterial.map = null
       texture.dispose()
     }
-  }, [])
+  }, [src])
   return (
-    <group position={[0.5, 0.05, 5.94]}>
+    <mesh position={position}>
+      <planeGeometry args={size} />
+      <meshBasicMaterial ref={material} toneMapped={false} />
+    </mesh>
+  )
+}
+
+export function CashierPromoDisplay({ christmasTheme }) {
+  return <PosterStand src={christmasTheme ? CHRISTMAS_POSTER : CAMPAIGN_POSTER} position={[-0.4, 0.98, -2.55]} scale={0.42} />
+}
+
+function PosterStand({ src, position, scale = 1 }) {
+  return (
+    <group position={position} scale={scale}>
       <B p={[0, 0.055, 0]} s={[1.02, 0.11, 0.32]} c="#161719" />
       <B p={[0, 0.81, 0]} s={[0.96, 1.6, 0.14]} c="#191a1d" rg={0.42} />
       <B p={[0, 0.91, 0.071]} s={[0.88, 1.26, 0.018]} c="#35373a" rg={0.35} />
-      <mesh position={[0, 0.91, 0.082]}>
-        <planeGeometry args={[0.84, 1.12]} />
-        <meshBasicMaterial ref={material} toneMapped={false} />
-      </mesh>
+      <PosterImage src={src} position={[0, 0.91, 0.082]} size={[0.79, 1.12]} />
       <B p={[0, 0.19, 0.073]} s={[0.88, 0.13, 0.018]} c="#232528" />
     </group>
   )
+}
+
+export function CampaignPosterBoard() {
+  return <PosterStand src={CAMPAIGN_POSTER} position={[0.5, 0.05, 5.94]} />
 }
 export function CampaignWindowDisplay() {
   const logos = [
@@ -571,4 +428,3 @@ export function CampaignPhotoSpot() {
     </group>
   )
 }
-

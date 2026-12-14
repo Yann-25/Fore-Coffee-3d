@@ -2,7 +2,7 @@ import { Text } from '@react-three/drei'
 import { B, Cyl, Sph, Tor, GlassMat, GlassBox, Chair, RoundTable, Pendant, Pastry, pegTex } from '../scene/parts'
 import { XmasTree, Gift, GiantCup, WindowDecals, ChristmasKeychainDisplay } from '../christmas/Christmas'
 import ToppingStation from './ToppingStation'
-import DigitalMenu, { CampaignPosterBoard, CampaignWindowDisplay, ChristmasPromoBanners } from './DigitalMenu'
+import DigitalMenu, { CampaignPosterBoard, CampaignWindowDisplay, CashierPromoDisplay, ChristmasPromoBanners } from './DigitalMenu'
 import SantaMascot from '../christmas/SantaMascot'
 import { REGULAR_MERCH_SHIFT } from '../../data/sceneConfig'
 
@@ -21,45 +21,45 @@ function Cashier({ christmasTheme }) {
     <group position={[2.875, 0, 0]}>
 
       {/* COUNTER DEPAN */}
-      <B p={[0.475, 0.05, -3.15]} s={[3.8, 0.1, 0.5]} c="#111111" />
-      <B p={[0.475, 0.52, -3.1]} s={[3.8, 0.8, 0.6]} c="#3d4046" rg={0.35} m={0.2} />
+      <B p={[0.475, 0.05, -2.87]} s={[3.8, 0.1, 0.5]} c="#111111" />
+      <B p={[0.475, 0.52, -2.82]} s={[3.8, 0.8, 0.6]} c="#3d4046" rg={0.35} m={0.2} />
 
       {/* PANEL KAYU DEPAN */}
       {slats.map((x) => (
         <B
           key={x}
-          p={[x, 0.52, -2.78]}
+          p={[x, 0.52, -2.50]}
           s={[0.07, 0.78, 0.03]}
           wood
           c="#a9784a"
         />
       ))}
 
-      <B p={[0.475, 0.07, -2.87]} s={[3.8, 0.04, 0.02]} c="#ffb04a" e="#ffa43a" ei={3} />
-      <B p={[0.475, 0.95, -3.1]} s={[3.95, 0.06, 0.72]} c="#1f1f22" rg={0.25} />
+      <B p={[0.475, 0.07, -2.59]} s={[3.8, 0.04, 0.02]} c="#ffb04a" e="#ffa43a" ei={3} />
+      <B p={[0.475, 0.95, -2.82]} s={[3.95, 0.06, 0.72]} c="#1f1f22" rg={0.25} />
 
       {/* POS */}
       {[-1.2, 0.4].map((x) => (
-        <group key={x} position={[x, 0.98, -3.05]}>
+        <group key={x} position={[x, 0.98, -2.77]}>
           <Cyl p={[0, 0.05, 0]} r={0.03} h={0.1} {...METAL} />
           <B p={[0, 0.15, 0]} s={[0.3, 0.2, 0.02]} c="#101214" rot={[-0.4, 0, 0]} e="#1f5f55" ei={0.6} />
         </group>
       ))}
 
       {[0.9, 1.0, 1.1].map((x) => (
-        <Cyl key={x} p={[x, 1.03, -2.95]} r={0.04} h={0.1} c="#f5f5f0" />
+        <Cyl key={x} p={[x, 1.03, -2.67]} r={0.04} h={0.1} c="#f5f5f0" />
       ))}
 
       {/* ETALASE PASTRY DEPAN */}
-      <B p={[1.55, 1.0, -3.1]} s={[1.3, 0.04, 0.5]} wood c="#8a6038" />
-      <GlassBox p={[1.55, 1.2, -3.1]} s={[1.3, 0.36, 0.5]} />
+      <B p={[1.55, 1.0, -2.82]} s={[1.3, 0.04, 0.5]} wood c="#8a6038" />
+      <GlassBox p={[1.55, 1.2, -2.82]} s={[1.3, 0.36, 0.5]} />
 
       {[0, 1, 2, 3, 4].map((i) => (
         <Pastry
           key={i}
           kind={i % 2 ? 'croissant' : 'donut'}
           i={i}
-          p={[1.1 + i * 0.22, 1.02, -3.1]}
+          p={[1.1 + i * 0.22, 1.02, -2.82]}
         />
       ))}
 
@@ -120,6 +120,7 @@ function Cashier({ christmasTheme }) {
       ))}
 
       <DigitalMenu christmasTheme={christmasTheme} />
+      <CashierPromoDisplay christmasTheme={christmasTheme} />
 
       {/* TIPOGRAFI DINDING */}
       <Text position={[0.475, 2.85, -3.98]} fontSize={0.4} color="#2b2b2b" anchorX="center" anchorY="middle">
@@ -160,7 +161,7 @@ function PastryCabinet() {
   const kinds = ['donut', 'croissant', 'muffin', 'donut', 'bread', 'donut']
 
   return (
-    <group position={[5.55, 0, -1.15]}>
+    <group position={[5.8, 0, -1.15]}>
       <B p={[0, 0.4, 0]} s={[0.85, 0.8, 2.7]} wood c="#8a6038" />
       <B p={[0.4, 1.375, 0]} s={[0.03, 1.15, 2.7]} c="#e9e1d2" />
       <B p={[0, 1.97, 0]} s={[0.85, 0.05, 2.7]} c="#2b2b2b" rg={0.4} />
@@ -544,4 +545,3 @@ export default function Floor1Interior({ christmasTheme }) {
     </group>
   )
 }
-

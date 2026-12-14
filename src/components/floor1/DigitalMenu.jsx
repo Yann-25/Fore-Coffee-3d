@@ -112,7 +112,7 @@ function drawPromo(ctx, width, height) {
   ctx.fillRect(0, 0, 832, 8)
   ctx.textAlign = 'center'
   ctx.font = 'bold 23px sans-serif'
-  ctx.fillText('FORE COFFEE  •  MENU NATAL', 416, 47)
+  ctx.fillText('FORE COFFEE  â€¢  MENU NATAL', 416, 47)
   ctx.fillStyle = '#fff1c9'
   ctx.font = 'bold 53px Georgia, serif'
   ctx.fillText('Merry Christmas', 416, 108)
@@ -493,81 +493,46 @@ export function CampaignPosterBoard() {
   )
 }
 export function CampaignWindowDisplay() {
-  const cupMaterial = useRef(null)
-  useEffect(() => {
-    const canvas = document.createElement('canvas')
-    canvas.width = 512
-    canvas.height = 640
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-    ctx.fillStyle = '#427a39'
-    ctx.beginPath()
-    ctx.ellipse(256, 567, 132, 24, 0, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.fillStyle = '#d9dfd0'
-    ctx.beginPath()
-    ctx.moveTo(139, 142)
-    ctx.lineTo(373, 142)
-    ctx.lineTo(339, 529)
-    ctx.quadraticCurveTo(256, 565, 173, 529)
-    ctx.closePath()
-    ctx.fill()
-    ctx.fillStyle = '#f6f3e9'
-    ctx.fillRect(127, 116, 258, 42)
-    ctx.fillStyle = '#427a39'
-    ctx.fillRect(153, 96, 206, 25)
-    ctx.fillStyle = '#6d503b'
-    ctx.fillRect(180, 204, 155, 3)
-    ctx.fillStyle = '#427a39'
-    ctx.textAlign = 'center'
-    ctx.font = 'bold 37px sans-serif'
-    ctx.fillText('fore', 256, 264)
-    ctx.font = 'bold 34px sans-serif'
-    ctx.fillText('Sip fore,', 256, 329)
-    ctx.fillStyle = '#fffdf5'
-    ctx.fillText('smile more', 256, 371)
-    ctx.fillStyle = '#c99863'
-    ctx.font = 'bold 21px sans-serif'
-    ctx.fillText('Share your moment', 256, 420)
-    ctx.fillStyle = '#ffce00'
-    ctx.beginPath()
-    ctx.arc(83, 219, 42, 0, Math.PI * 2)
-    ctx.arc(426, 319, 31, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.strokeStyle = '#252525'
-    ctx.lineWidth = 5
-    for (const [x, y, radius] of [[83, 219, 42], [426, 319, 31]]) {
-      ctx.beginPath()
-      ctx.arc(x, y - 5, 3.5, 0, Math.PI * 2)
-      ctx.arc(x + 13, y - 5, 3.5, 0, Math.PI * 2)
-      ctx.fillStyle = '#252525'
-      ctx.fill()
-      ctx.beginPath()
-      ctx.arc(x + 6, y, radius * 0.42, 0.2, Math.PI - 0.2)
-      ctx.stroke()
-    }
-    const texture = new CanvasTexture(canvas)
-    texture.colorSpace = SRGBColorSpace
-    const material = cupMaterial.current
-    material.map = texture
-    material.needsUpdate = true
-    return () => {
-      material.map = null
-      texture.dispose()
-    }
-  }, [])
+  const logos = [
+    { x: -5.25, label: 'fore', sub: 'COFFEE' },
+    { x: -3.75, label: 'Fore Donut', sub: '' },
+  ]
+
   return (
     <group position={[0, 0, 4.012]}>
-      <Text position={[-3.75, 2.36, 0]} fontSize={0.11} color="#427a39" anchorX="center" anchorY="middle" letterSpacing={0.02}>
-        SHARE YOUR MOMENT
-      </Text>
-      <mesh position={[-3.75, 1.57, 0]}>
-        <planeGeometry args={[0.68, 0.85]} />
-        <meshBasicMaterial ref={cupMaterial} transparent toneMapped={false} />
-      </mesh>
-      <Text position={[-3.75, 1.0, 0]} fontSize={0.067} color="#51473a" anchorX="center" anchorY="middle">
-        #ForeMomentsThatMatter
-      </Text>
+      {logos.map(({ x, label, sub }) => (
+        <group key={label} position={[x, 1.78, 0]}>
+          <mesh>
+            <circleGeometry args={[0.48, 48]} />
+            <meshBasicMaterial color="#f5f2eb" transparent opacity={0.92} />
+          </mesh>
+          {label === 'fore' ? (
+            <>
+              <mesh position={[-0.045, 0.14, 0.01]} rotation={[0, 0, -0.16]} scale={[0.72, 1.35, 1]}>
+                <torusGeometry args={[0.11, 0.012, 8, 32]} />
+                <meshBasicMaterial color="#356448" />
+              </mesh>
+              <mesh position={[0.045, 0.14, 0.01]} rotation={[0, 0, 0.16]} scale={[0.72, 1.35, 1]}>
+                <torusGeometry args={[0.11, 0.012, 8, 32]} />
+                <meshBasicMaterial color="#356448" />
+              </mesh>
+              <B p={[0, 0.14, 0.015]} s={[0.014, 0.35, 0.012]} c="#356448" />
+            </>
+          ) : (
+            <Text position={[0, 0.14, 0.015]} fontSize={0.3} color="#356448" anchorX="center" anchorY="middle">
+              e
+            </Text>
+          )}
+          <Text position={[0, -0.12, 0.015]} fontSize={label === 'fore' ? 0.2 : 0.12} color="#356448" anchorX="center" anchorY="middle">
+            {label}
+          </Text>
+          {sub && (
+            <Text position={[0, -0.29, 0.015]} fontSize={0.055} color="#51473a" anchorX="center" anchorY="middle" letterSpacing={0.07}>
+              {sub}
+            </Text>
+          )}
+        </group>
+      ))}
     </group>
   )
 }
@@ -589,7 +554,7 @@ export function CampaignPhotoSpot() {
         <meshBasicMaterial color="#ffce00" />
       </mesh>
       <Text position={[0, 1.49, 0.17]} fontSize={0.3} color="#202020" anchorX="center" anchorY="middle">
-        ☺
+        â˜º
       </Text>
       <Text position={[0, 0.93, 0.17]} fontSize={0.125} color="#427a39" anchorX="center" anchorY="middle">
         SIP FORE,
@@ -598,7 +563,7 @@ export function CampaignPhotoSpot() {
         SMILE MORE
       </Text>
       <Text position={[0, 0.48, 0.17]} fontSize={0.075} color="#51473a" anchorX="center" anchorY="middle">
-        TAKE A SELFIE • SHARE YOUR SMILE
+        TAKE A SELFIE â€¢ SHARE YOUR SMILE
       </Text>
       <B p={[-0.24, 0.25, 0.09]} s={[0.035, 0.5, 0.035]} c="#202020" />
       <B p={[0.24, 0.25, 0.09]} s={[0.035, 0.5, 0.035]} c="#202020" />
